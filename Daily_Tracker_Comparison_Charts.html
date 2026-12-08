@@ -1,0 +1,1033 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Tracker</title>
+
+<style>
+:root {
+  --bg:#f4f7fb;
+  --card:#fff;
+  --ink:#17243b;
+  --muted:#718096;
+  --blue:#4263eb;
+  --green:#20a36b;
+  --line:#e7edf5;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 Arial,sans-serif;
+}
+
+.wrap {
+  max-width:1150px;
+  margin:auto;
+  padding:26px 18px 45px;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-bottom:22px;
+}
+
+.brand {
+  display:flex;
+  gap:11px;
+  align-items:center;
+}
+
+.logo {
+  width:44px;
+  height:44px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#4263eb,#8b5cf6);
+  display:grid;
+  place-items:center;
+  color:white;
+  font-size:23px;
+}
+
+h1 { font-size:24px; margin:0; }
+
+.sub,.muted {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.datebox,input {
+  font:inherit;
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:9px 11px;
+  background:white;
+}
+
+.hero {
+  background:linear-gradient(115deg,#3558db,#657ef4,#8b75ed);
+  color:white;
+  border-radius:20px;
+  padding:23px 26px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:18px;
+  margin-bottom:17px;
+}
+
+.hero h2 { margin:0 0 4px; font-size:22px; }
+.hero p { margin:0; color:#e5eaff; }
+
+.ring {
+  width:94px;
+  height:94px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:conic-gradient(
+    white var(--pct),
+    rgba(255,255,255,.22) 0
+  );
+  position:relative;
+  flex-shrink:0;
+}
+
+.ring:before {
+  content:"";
+  position:absolute;
+  inset:8px;
+  border-radius:50%;
+  background:#526fe9;
+}
+
+.ring strong {
+  position:relative;
+  font-size:20px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+  margin-bottom:17px;
+}
+
+.stat,.panel {
+  background:white;
+  border:1px solid var(--line);
+  border-radius:17px;
+  box-shadow:0 10px 30px rgba(30,55,90,.07);
+}
+
+.stat { padding:15px 17px; }
+
+.stat label {
+  font-size:12px;
+  color:var(--muted);
+}
+
+.stat strong {
+  display:block;
+  font-size:24px;
+  margin-top:3px;
+}
+
+.layout {
+  display:grid;
+  grid-template-columns:1.05fr .95fr;
+  gap:16px;
+}
+
+.panel {
+  padding:19px;
+  margin-bottom:16px;
+}
+
+.panelhead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+h3 { font-size:17px; margin:0; }
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:9px 13px;
+  background:var(--blue);
+  color:white;
+  font:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+
+button.secondary {
+  background:#eef2ff;
+  color:#3855cf;
+}
+
+button.ghost {
+  background:transparent;
+  color:#8290a4;
+}
+
+.habit-list {
+  display:grid;
+  gap:8px;
+}
+
+.habit {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+
+.habit.done {
+  background:#f0fbf6;
+  border-color:#c8efdc;
+}
+
+.habit input {
+  width:19px;
+  height:19px;
+  accent-color:var(--green);
+}
+
+.habit span { flex:1; }
+
+.habit.done span {
+  text-decoration:line-through;
+  color:#6b8a7c;
+}
+
+.addrow {
+  display:flex;
+  gap:8px;
+  margin-top:12px;
+}
+
+.addrow input {
+  flex:1;
+  min-width:0;
+}
+
+.tip {
+  background:#f5f7ff;
+  color:#52617a;
+  padding:11px;
+  border-radius:11px;
+  margin-top:13px;
+  font-size:12px;
+}
+
+.progressline {
+  height:9px;
+  background:#edf1f7;
+  border-radius:20px;
+  overflow:hidden;
+  margin:9px 0;
+}
+
+.progressline div {
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#4263eb,#20b981);
+  border-radius:20px;
+}
+
+canvas {
+  width:100%;
+  height:245px;
+  display:block;
+}
+
+.chart-note {
+  font-size:12px;
+  color:var(--muted);
+  display:flex;
+  justify-content:space-between;
+}
+
+.goal-row {
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.goal-row:last-child { border:0; }
+
+.goal-top {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+
+.goal-top strong { font-size:14px; }
+
+.goal-top span {
+  font-size:12px;
+  color:var(--muted);
+}
+
+.goal-progress {
+  height:8px;
+  background:#edf1f7;
+  border-radius:20px;
+  margin-top:8px;
+  overflow:hidden;
+}
+
+.goal-progress div {
+  height:100%;
+  background:#20a36b;
+  border-radius:20px;
+}
+
+.goal-form {
+  display:grid;
+  grid-template-columns:1fr 100px auto;
+  gap:7px;
+  margin-top:12px;
+}
+
+.goal-form input {
+  min-width:0;
+  width:100%;
+}
+
+.actions {
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+}
+
+.analytics-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+
+.metric {
+  background:#f7f9fd;
+  border-radius:12px;
+  padding:13px;
+}
+
+.metric span {
+  font-size:12px;
+  color:var(--muted);
+}
+
+.metric strong {
+  display:block;
+  font-size:21px;
+  margin-top:3px;
+}
+
+.analytics-tip {
+  margin-top:12px;
+  color:#52617a;
+  background:#f5f7ff;
+  padding:11px;
+  border-radius:11px;
+  font-size:12px;
+}
+
+
+.comparison-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.compare-card {
+  background:#f7f9fd;
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:13px;
+}
+.compare-card span { display:block; color:var(--muted); font-size:12px; }
+.compare-card strong { display:block; font-size:22px; margin-top:4px; }
+.compare-card small { color:var(--muted); font-size:11px; }
+.charts-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.chart-box { min-width:0; }
+.chart-box h4 { margin:0 0 8px; font-size:14px; }
+.chart-box canvas { height:230px; }
+@media(max-width:760px) {
+  .comparison-grid { grid-template-columns:1fr 1fr; }
+  .charts-grid { grid-template-columns:1fr; }
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:8px;
+}
+
+@media(max-width:760px) {
+  .wrap { padding:18px 13px; }
+  .layout { grid-template-columns:1fr; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  header {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .datebox { width:100%; }
+  .hero { padding:19px; }
+  .goal-form { grid-template-columns:1fr 90px; }
+  .goal-form button { grid-column:span 2; }
+}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+
+<header>
+  <div class="brand">
+    <div class="logo">✓</div>
+    <div>
+      <h1>Daily Tracker</h1>
+      <p class="sub">
+        Plan your day. Track your progress. Reach your goals.
+      </p>
+    </div>
+  </div>
+  <input class="datebox" id="date" type="date">
+</header>
+
+<section class="hero">
+  <div>
+    <h2 id="heroTitle">Make today count!</h2>
+    <p id="heroText">Every small step moves you forward.</p>
+  </div>
+  <div class="ring" id="ring">
+    <strong id="pct">0%</strong>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="stat">
+    <label>Completed today</label>
+    <strong id="done">0 / 8</strong>
+  </div>
+  <div class="stat">
+    <label>Remaining</label>
+    <strong id="remaining">8</strong>
+  </div>
+  <div class="stat">
+    <label>Goals achieved</label>
+    <strong id="goalDone">0 / 0</strong>
+  </div>
+  <div class="stat">
+    <label>Current streak</label>
+    <strong id="streak">0 days</strong>
+  </div>
+</section>
+
+<div class="layout">
+
+<div>
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Daily habits</h3>
+        <div class="muted">Check off each habit when completed</div>
+      </div>
+      <button class="secondary" id="reset">Reset day</button>
+    </div>
+
+    <div class="habit-list" id="habits"></div>
+
+    <form class="addrow" id="habitForm">
+      <input id="habitInput" maxlength="48"
+        placeholder="Add a daily habit..." required>
+      <button>Add</button>
+    </form>
+
+    <div class="tip">
+      Your changes are saved automatically in this browser.
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Goals</h3>
+        <div class="muted">Set targets and track your progress</div>
+      </div>
+      <span class="muted">Separate goal tracker</span>
+    </div>
+
+    <div id="goals"></div>
+
+    <form class="goal-form" id="goalForm">
+      <input id="goalName" placeholder="Goal name"
+        maxlength="45" required>
+      <input id="goalTarget" type="number"
+        min="1" max="9999" placeholder="Target" required>
+      <button>Add goal</button>
+    </form>
+  </section>
+</div>
+
+<div>
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Today vs Yesterday</h3>
+        <div class="muted" id="comparisonDates">Compare completed habits</div>
+      </div>
+      <span class="muted">Day-to-day comparison</span>
+    </div>
+    <div class="comparison-grid">
+      <div class="compare-card">
+        <span id="currentDayLabel">Today</span>
+        <strong id="currentDayCount">0 / 0</strong>
+        <small id="currentDayRate">0% completed</small>
+      </div>
+      <div class="compare-card">
+        <span id="previousDayLabel">Yesterday</span>
+        <strong id="previousDayCount">0 / 0</strong>
+        <small id="previousDayRate">0% completed</small>
+      </div>
+      <div class="compare-card">
+        <span>Change</span>
+        <strong id="dayChange">0%</strong>
+        <small id="dayChangeText">Same as previous day</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Daily charts</h3>
+        <div class="muted">Habit completion breakdown and day comparison</div>
+      </div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-box">
+        <h4>Today's habit completion</h4>
+        <canvas id="pieChart" width="500" height="300"></canvas>
+      </div>
+      <div class="chart-box">
+        <h4>Today vs Yesterday</h4>
+        <canvas id="barChart" width="500" height="300"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Weekly progress</h3>
+        <div class="muted">Line graph · daily habit completion</div>
+      </div>
+      <span class="muted">Last 7 days</span>
+    </div>
+
+    <canvas id="lineChart" width="700" height="320"></canvas>
+
+    <div class="chart-note">
+      <span>Completion rate</span>
+      <span id="avg">Weekly average: 0%</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <div>
+        <h3>Analytics</h3>
+        <div class="muted">Your performance overview</div>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="metric">
+        <span>This week's completed habits</span>
+        <strong id="weekDone">0</strong>
+      </div>
+      <div class="metric">
+        <span>Weekly average</span>
+        <strong id="weekAvg">0%</strong>
+      </div>
+      <div class="metric">
+        <span>Best day this week</span>
+        <strong id="bestDay">—</strong>
+      </div>
+      <div class="metric">
+        <span>Overall habit completion</span>
+        <strong id="overall">0%</strong>
+      </div>
+    </div>
+
+    <div class="analytics-tip" id="insight">
+      Complete a few habits to see your weekly insights.
+    </div>
+  </section>
+</div>
+
+</div>
+<footer>
+  Daily Tracker · Progress is stored on this device in this browser.
+</footer>
+</main>
+
+<script>
+const KEY="dailyTracker_v2";
+
+const defaults=[
+  "Wake up on time",
+  "Study / Learning",
+  "Exercise / Movement",
+  "Read a book",
+  "Drink enough water",
+  "Help at home",
+  "Limit screen time",
+  "Sleep on time"
+];
+
+let s=JSON.parse(localStorage.getItem(KEY)||"null")||
+  {habits:defaults,days:{},goals:[]};
+
+let selected=new Date().toLocaleDateString("en-CA");
+
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
+
+function data(day) {
+  return s.days[day]||(s.days[day]={});
+}
+
+function count(day) {
+  return s.habits.filter(h=>data(day)[h]).length;
+}
+
+function dateKey(d) {
+  return d.toLocaleDateString("en-CA");
+}
+
+function week() {
+  let a=[],base=new Date(selected+"T12:00:00");
+
+  for(let i=6;i>=0;i--) {
+    let d=new Date(base);
+    d.setDate(d.getDate()-i);
+
+    a.push({
+      key:dateKey(d),
+      label:d.toLocaleDateString(undefined,{weekday:"short"})
+    });
+  }
+  return a;
+}
+
+function render() {
+  $("date").value=selected;
+
+  let n=count(selected);
+  let total=s.habits.length;
+  let p=total?Math.round(n/total*100):0;
+
+  $("done").textContent=`${n} / ${total}`;
+  $("remaining").textContent=total-n;
+  $("pct").textContent=p+"%";
+  $("ring").style.setProperty("--pct",p+"%");
+
+  $("heroTitle").textContent=
+    p===100&&total?"Fantastic work!":"Make today count!";
+
+  $("heroText").textContent=
+    p===100&&total
+    ?"You've completed all your habits today."
+    :`${n} habit${n===1?"":"s"} completed. Keep moving forward!`;
+
+  // Daily habits
+  $("habits").innerHTML="";
+
+  s.habits.forEach((h,i)=>{
+    let row=document.createElement("label");
+    row.className="habit"+(data(selected)[h]?" done":"");
+
+    let cb=document.createElement("input");
+    cb.type="checkbox";
+    cb.checked=!!data(selected)[h];
+
+    cb.addEventListener("change",()=>{
+      data(selected)[h]=cb.checked;
+      save();
+      render();
+    });
+
+    let name=document.createElement("span");
+    name.textContent=h;
+
+    let del=document.createElement("button");
+    del.type="button";
+    del.className="ghost";
+    del.textContent="×";
+    del.title="Remove habit";
+
+    del.onclick=e=>{
+      e.preventDefault();
+      s.habits.splice(i,1);
+      save();
+      render();
+    };
+
+    row.append(cb,name,del);
+    $("habits").append(row);
+  });
+
+  // Goals
+  $("goals").innerHTML="";
+  let achieved=0;
+
+  s.goals.forEach((g,i)=>{
+    let pct=Math.min(100,Math.round(g.current/g.target*100));
+
+    if(g.current>=g.target) achieved++;
+
+    let row=document.createElement("div");
+    row.className="goal-row";
+
+    let top=document.createElement("div");
+    top.className="goal-top";
+
+    let nm=document.createElement("strong");
+    nm.textContent=g.name;
+
+    let val=document.createElement("span");
+    val.textContent=`${g.current} / ${g.target} · ${pct}%`;
+
+    top.append(nm,val);
+
+    let bar=document.createElement("div");
+    bar.className="goal-progress";
+
+    let fill=document.createElement("div");
+    fill.style.width=pct+"%";
+    bar.append(fill);
+
+    let controls=document.createElement("div");
+    controls.className="actions";
+
+    let add=document.createElement("button");
+    add.className="secondary";
+    add.textContent="+1 progress";
+
+    add.onclick=()=>{
+      g.current=Math.min(g.target,g.current+1);
+      save();
+      render();
+    };
+
+    let remove=document.createElement("button");
+    remove.className="ghost";
+    remove.textContent="Remove";
+
+    remove.onclick=()=>{
+      s.goals.splice(i,1);
+      save();
+      render();
+    };
+
+    controls.append(add,remove);
+    row.append(top,bar,controls);
+    $("goals").append(row);
+  });
+
+  $("goalDone").textContent=`${achieved} / ${s.goals.length}`;
+
+  // Weekly analytics
+  let w=week();
+
+  let vals=w.map(x=>
+    s.habits.length
+      ?count(x.key)/s.habits.length*100
+      :0
+  );
+
+  let sum=vals.reduce((a,b)=>a+b,0);
+  let avg=Math.round(sum/7);
+
+  let weekCount=w.reduce((a,x)=>a+count(x.key),0);
+  let best=Math.max(...vals);
+  let bestIdx=vals.indexOf(best);
+
+  $("avg").textContent="Weekly average: "+avg+"%";
+  $("weekDone").textContent=weekCount;
+  $("weekAvg").textContent=avg+"%";
+
+  $("bestDay").textContent=
+    best>0
+      ?w[bestIdx].label+" ("+Math.round(best)+"%)"
+      :"—";
+
+  let totalAll=Object.keys(s.days)
+    .reduce((a,k)=>a+count(k),0);
+
+  let possible=Object.keys(s.days).length*s.habits.length;
+
+  $("overall").textContent=
+    (possible?Math.round(totalAll/possible*100):0)+"%";
+
+  $("insight").textContent=
+    avg>=80
+    ?"Excellent consistency this week. Keep your routine going!"
+    :avg>=40
+    ?"Good progress. A little more consistency can lift your weekly average."
+    :"Choose one or two habits to focus on and build momentum.";
+
+  // Streak
+  let streak=0;
+  let dt=new Date(selected+"T12:00:00");
+
+  if(count(dateKey(dt))===0) dt.setDate(dt.getDate()-1);
+
+  while(
+    streak<366 &&
+    s.habits.length &&
+    count(dateKey(dt))===s.habits.length
+  ) {
+    streak++;
+    dt.setDate(dt.getDate()-1);
+  }
+
+  $("streak").textContent=
+    streak+" "+(streak===1?"day":"days");
+
+  // Selected day vs previous day comparison
+  let previousDate = new Date(selected+"T12:00:00");
+  previousDate.setDate(previousDate.getDate()-1);
+  let previousKey = dateKey(previousDate);
+  let currentCount = count(selected);
+  let previousCount = count(previousKey);
+  let currentRate = total ? Math.round(currentCount/total*100) : 0;
+  let previousRate = total ? Math.round(previousCount/total*100) : 0;
+  let change = currentRate-previousRate;
+  const displayDate = key => new Date(key+"T12:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short"});
+  $("comparisonDates").textContent = displayDate(selected)+" compared with "+displayDate(previousKey);
+  $("currentDayLabel").textContent = selected===dateKey(new Date()) ? "Today" : "Selected day";
+  $("previousDayLabel").textContent = selected===dateKey(new Date()) ? "Yesterday" : "Previous day";
+  $("currentDayCount").textContent = `${currentCount} / ${total}`;
+  $("previousDayCount").textContent = `${previousCount} / ${total}`;
+  $("currentDayRate").textContent = currentRate+"% completed";
+  $("previousDayRate").textContent = previousRate+"% completed";
+  $("dayChange").textContent = (change>0?"+":"")+change+"%";
+  $("dayChangeText").textContent = change>0 ? "Improvement from previous day" : change<0 ? "Lower than previous day" : "Same as previous day";
+
+  drawPie(currentCount,Math.max(0,total-currentCount));
+  drawBars(currentRate,previousRate,$("currentDayLabel").textContent,$("previousDayLabel").textContent);
+
+  drawLine(w,vals);
+  save();
+}
+
+// Line Graph
+function drawLine(days,vals) {
+  const c=$("lineChart");
+  const ctx=c.getContext("2d");
+
+  const W=c.width,H=c.height;
+  const L=48,R=18,T=20,B=45;
+
+  const plotW=W-L-R;
+  const plotH=H-T-B;
+
+  ctx.clearRect(0,0,W,H);
+  ctx.font="13px Arial";
+  ctx.textAlign="right";
+  ctx.textBaseline="middle";
+
+  [0,25,50,75,100].forEach(v=>{
+    let y=T+plotH*(1-v/100);
+
+    ctx.strokeStyle="#e7edf5";
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(L,y);
+    ctx.lineTo(W-R,y);
+    ctx.stroke();
+
+    ctx.fillStyle="#8190a5";
+    ctx.fillText(v+"%",L-9,y);
+  });
+
+  let pts=vals.map((v,i)=>({
+    x:L+(plotW/(days.length-1))*i,
+    y:T+plotH*(1-v/100)
+  }));
+
+  // Filled area
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x,T+plotH);
+
+  pts.forEach(p=>ctx.lineTo(p.x,p.y));
+
+  ctx.lineTo(pts[pts.length-1].x,T+plotH);
+  ctx.closePath();
+
+  ctx.fillStyle="rgba(66,99,235,.10)";
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+
+  pts.forEach((p,i)=>{
+    i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
+  });
+
+  ctx.strokeStyle="#4263eb";
+  ctx.lineWidth=4;
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.stroke();
+
+  // Points and labels
+  pts.forEach((p,i)=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,5,0,Math.PI*2);
+    ctx.fillStyle="#fff";
+    ctx.fill();
+    ctx.lineWidth=3;
+    ctx.strokeStyle="#4263eb";
+    ctx.stroke();
+
+    ctx.fillStyle="#718096";
+    ctx.textAlign="center";
+    ctx.textBaseline="top";
+    ctx.font="12px Arial";
+    ctx.fillText(days[i].label,p.x,H-B+13);
+  });
+}
+
+// Pie chart: completed vs remaining habits
+function drawPie(completed,remaining) {
+  const c=$("pieChart"),ctx=c.getContext("2d");
+  const W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const total=completed+remaining;
+  const cx=W/2,cy=H/2-8,r=88;
+  if(total===0) {
+    ctx.fillStyle="#718096";ctx.font="16px Arial";ctx.textAlign="center";
+    ctx.fillText("Add a habit to see the chart",cx,cy);
+    return;
+  }
+  const values=[completed,remaining];
+  const colors=["#20a36b","#e7edf5"];
+  let start=-Math.PI/2;
+  values.forEach((v,i)=>{
+    const angle=(v/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+angle);
+    ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();start+=angle;
+  });
+  ctx.fillStyle="#17243b";ctx.font="bold 25px Arial";ctx.textAlign="center";
+  ctx.textBaseline="middle";ctx.fillText(Math.round(completed/total*100)+"%",cx,cy);
+  ctx.font="13px Arial";ctx.textBaseline="alphabetic";
+  ctx.fillStyle="#20a36b";ctx.fillText("Completed: "+completed,cx-82,H-22);
+  ctx.fillStyle="#718096";ctx.fillText("Remaining: "+remaining,cx+88,H-22);
+}
+
+// Bar chart: completion rate for selected and previous day
+function drawBars(current,previous,currentLabel,previousLabel) {
+  const c=$("barChart"),ctx=c.getContext("2d");
+  const W=c.width,H=c.height,L=48,R=20,T=22,B=48;
+  const plotH=H-T-B,base=H-B;
+  ctx.clearRect(0,0,W,H);
+  ctx.font="12px Arial";ctx.textAlign="right";ctx.textBaseline="middle";
+  [0,25,50,75,100].forEach(v=>{
+    const y=base-plotH*v/100;
+    ctx.strokeStyle="#e7edf5";ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillStyle="#8190a5";ctx.fillText(v+"%",L-8,y);
+  });
+  const vals=[previous,current],labels=[previousLabel,currentLabel];
+  const colors=["#9aa8c7","#4263eb"];
+  const centers=[W*.36,W*.70],barW=76;
+  vals.forEach((v,i)=>{
+    const h=plotH*v/100,x=centers[i]-barW/2,y=base-h;
+    ctx.fillStyle=colors[i];
+    ctx.beginPath();ctx.roundRect(x,y,barW,h,7);ctx.fill();
+    ctx.fillStyle="#17243b";ctx.textAlign="center";ctx.font="bold 14px Arial";
+    ctx.fillText(v+"%",centers[i],Math.max(T+12,y-10));
+    ctx.fillStyle="#718096";ctx.font="13px Arial";
+    ctx.fillText(labels[i],centers[i],H-18);
+  });
+}
+
+// Date selector
+$("date").addEventListener("change",e=>{
+  if(e.target.value) {
+    selected=e.target.value;
+    render();
+  }
+});
+
+// Add habit
+$("habitForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  let v=$("habitInput").value.trim();
+
+  if(v&&!s.habits.some(x=>x.toLowerCase()===v.toLowerCase())) {
+    s.habits.push(v);
+    $("habitInput").value="";
+    save();
+    render();
+  }
+});
+
+// Add goal
+$("goalForm").addEventListener("submit",e=>{
+  e.preventDefault();
+
+  let name=$("goalName").value.trim();
+  let target=Number($("goalTarget").value);
+
+  if(name&&target>0) {
+    s.goals.push({
+      name,
+      target,
+      current:0
+    });
+
+    $("goalName").value="";
+    $("goalTarget").value="";
+
+    save();
+    render();
+  }
+});
+
+// Reset day
+$("reset").addEventListener("click",()=>{
+  if(confirm("Clear all habit checkmarks for this date?")) {
+    s.days[selected]={};
+    save();
+    render();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
