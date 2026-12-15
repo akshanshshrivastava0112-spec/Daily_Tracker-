@@ -1,10 +1,18 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily Tracker</title>
+
+<script>
+/* Apply saved theme before paint to avoid flash */
+(function(){
+  var t=localStorage.getItem("dailyTracker_theme");
+  if(!t) t=(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  document.documentElement.setAttribute("data-theme",t);
+})();
+</script>
 
 <style>
 :root {
@@ -15,6 +23,38 @@
   --blue:#4263eb;
   --green:#20a36b;
   --line:#e7edf5;
+  --soft:#f7f9fd;
+  --tip:#f5f7ff;
+  --tiptext:#52617a;
+  --track:#edf1f7;
+  --donebg:#f0fbf6;
+  --doneline:#c8efdc;
+  --donetext:#6b8a7c;
+  --secbg:#eef2ff;
+  --secink:#3855cf;
+  --ringinner:#526fe9;
+  --shadow:rgba(30,55,90,.07);
+}
+
+[data-theme="dark"] {
+  --bg:#0f1624;
+  --card:#182235;
+  --ink:#e6ecf7;
+  --muted:#93a1b8;
+  --blue:#5b7bff;
+  --green:#2ec486;
+  --line:#2a364d;
+  --soft:#1e2a40;
+  --tip:#1e2a40;
+  --tiptext:#a9b6cc;
+  --track:#2a364d;
+  --donebg:#15302a;
+  --doneline:#235443;
+  --donetext:#7fb5a0;
+  --secbg:#26345a;
+  --secink:#a9bbff;
+  --ringinner:#3b4fb8;
+  --shadow:rgba(0,0,0,.35);
 }
 
 * { box-sizing:border-box; }
@@ -24,6 +64,7 @@ body {
   background:var(--bg);
   color:var(--ink);
   font:15px/1.5 Arial,sans-serif;
+  transition:background .25s,color .25s;
 }
 
 .wrap {
@@ -38,13 +79,10 @@ header {
   align-items:center;
   gap:14px;
   margin-bottom:22px;
+  flex-wrap:wrap;
 }
 
-.brand {
-  display:flex;
-  gap:11px;
-  align-items:center;
-}
+.brand { display:flex; gap:11px; align-items:center; }
 
 .logo {
   width:44px;
@@ -59,17 +97,54 @@ header {
 
 h1 { font-size:24px; margin:0; }
 
-.sub,.muted {
-  color:var(--muted);
-  font-size:12px;
-}
+.sub,.muted { color:var(--muted); font-size:12px; }
 
 .datebox,input {
   font:inherit;
+  color:var(--ink);
   border:1px solid var(--line);
   border-radius:10px;
   padding:9px 11px;
-  background:white;
+  background:var(--card);
+}
+
+[data-theme="dark"] input[type="date"] { color-scheme:dark; }
+
+.head-right {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.userchip {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:5px 6px 5px 13px;
+  font-size:13px;
+}
+
+.userchip b { font-weight:700; }
+
+.userchip button {
+  padding:5px 10px;
+  font-size:12px;
+  border-radius:999px;
+}
+
+#themeBtn {
+  width:40px;
+  height:40px;
+  padding:0;
+  font-size:18px;
+  border-radius:50%;
+  background:var(--card);
+  border:1px solid var(--line);
+  color:var(--ink);
 }
 
 .hero {
@@ -84,6 +159,10 @@ h1 { font-size:24px; margin:0; }
   margin-bottom:17px;
 }
 
+[data-theme="dark"] .hero {
+  background:linear-gradient(115deg,#2a3f9e,#4558c4,#5f4fb5);
+}
+
 .hero h2 { margin:0 0 4px; font-size:22px; }
 .hero p { margin:0; color:#e5eaff; }
 
@@ -93,10 +172,7 @@ h1 { font-size:24px; margin:0; }
   border-radius:50%;
   display:grid;
   place-items:center;
-  background:conic-gradient(
-    white var(--pct),
-    rgba(255,255,255,.22) 0
-  );
+  background:conic-gradient(white var(--pct), rgba(255,255,255,.22) 0);
   position:relative;
   flex-shrink:0;
 }
@@ -106,13 +182,10 @@ h1 { font-size:24px; margin:0; }
   position:absolute;
   inset:8px;
   border-radius:50%;
-  background:#526fe9;
+  background:var(--ringinner);
 }
 
-.ring strong {
-  position:relative;
-  font-size:20px;
-}
+.ring strong { position:relative; font-size:20px; }
 
 .stats {
   display:grid;
@@ -122,24 +195,16 @@ h1 { font-size:24px; margin:0; }
 }
 
 .stat,.panel {
-  background:white;
+  background:var(--card);
   border:1px solid var(--line);
   border-radius:17px;
-  box-shadow:0 10px 30px rgba(30,55,90,.07);
+  box-shadow:0 10px 30px var(--shadow);
+  transition:background .25s,border-color .25s;
 }
 
 .stat { padding:15px 17px; }
-
-.stat label {
-  font-size:12px;
-  color:var(--muted);
-}
-
-.stat strong {
-  display:block;
-  font-size:24px;
-  margin-top:3px;
-}
+.stat label { font-size:12px; color:var(--muted); }
+.stat strong { display:block; font-size:24px; margin-top:3px; }
 
 .layout {
   display:grid;
@@ -147,10 +212,7 @@ h1 { font-size:24px; margin:0; }
   gap:16px;
 }
 
-.panel {
-  padding:19px;
-  margin-bottom:16px;
-}
+.panel { padding:19px; margin-bottom:16px; }
 
 .panelhead {
   display:flex;
@@ -173,20 +235,10 @@ button {
   cursor:pointer;
 }
 
-button.secondary {
-  background:#eef2ff;
-  color:#3855cf;
-}
+button.secondary { background:var(--secbg); color:var(--secink); }
+button.ghost { background:transparent; color:#8290a4; }
 
-button.ghost {
-  background:transparent;
-  color:#8290a4;
-}
-
-.habit-list {
-  display:grid;
-  gap:8px;
-}
+.habit-list { display:grid; gap:8px; }
 
 .habit {
   display:flex;
@@ -197,38 +249,20 @@ button.ghost {
   border-radius:12px;
 }
 
-.habit.done {
-  background:#f0fbf6;
-  border-color:#c8efdc;
-}
+.habit.done { background:var(--donebg); border-color:var(--doneline); }
 
-.habit input {
-  width:19px;
-  height:19px;
-  accent-color:var(--green);
-}
+.habit input { width:19px; height:19px; accent-color:var(--green); }
 
 .habit span { flex:1; }
 
-.habit.done span {
-  text-decoration:line-through;
-  color:#6b8a7c;
-}
+.habit.done span { text-decoration:line-through; color:var(--donetext); }
 
-.addrow {
-  display:flex;
-  gap:8px;
-  margin-top:12px;
-}
-
-.addrow input {
-  flex:1;
-  min-width:0;
-}
+.addrow { display:flex; gap:8px; margin-top:12px; }
+.addrow input { flex:1; min-width:0; }
 
 .tip {
-  background:#f5f7ff;
-  color:#52617a;
+  background:var(--tip);
+  color:var(--tiptext);
   padding:11px;
   border-radius:11px;
   margin-top:13px;
@@ -237,7 +271,7 @@ button.ghost {
 
 .progressline {
   height:9px;
-  background:#edf1f7;
+  background:var(--track);
   border-radius:20px;
   overflow:hidden;
   margin:9px 0;
@@ -250,11 +284,7 @@ button.ghost {
   border-radius:20px;
 }
 
-canvas {
-  width:100%;
-  height:245px;
-  display:block;
-}
+canvas { width:100%; height:245px; display:block; }
 
 .chart-note {
   font-size:12px;
@@ -263,39 +293,22 @@ canvas {
   justify-content:space-between;
 }
 
-.goal-row {
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
-
+.goal-row { padding:12px 0; border-bottom:1px solid var(--line); }
 .goal-row:last-child { border:0; }
 
-.goal-top {
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-}
-
+.goal-top { display:flex; justify-content:space-between; gap:8px; }
 .goal-top strong { font-size:14px; }
-
-.goal-top span {
-  font-size:12px;
-  color:var(--muted);
-}
+.goal-top span { font-size:12px; color:var(--muted); }
 
 .goal-progress {
   height:8px;
-  background:#edf1f7;
+  background:var(--track);
   border-radius:20px;
   margin-top:8px;
   overflow:hidden;
 }
 
-.goal-progress div {
-  height:100%;
-  background:#20a36b;
-  border-radius:20px;
-}
+.goal-progress div { height:100%; background:#20a36b; border-radius:20px; }
 
 .goal-form {
   display:grid;
@@ -304,16 +317,9 @@ canvas {
   margin-top:12px;
 }
 
-.goal-form input {
-  min-width:0;
-  width:100%;
-}
+.goal-form input { min-width:0; width:100%; }
 
-.actions {
-  display:flex;
-  gap:8px;
-  margin-top:8px;
-}
+.actions { display:flex; gap:8px; margin-top:8px; }
 
 .analytics-grid {
   display:grid;
@@ -321,59 +327,73 @@ canvas {
   gap:10px;
 }
 
-.metric {
-  background:#f7f9fd;
-  border-radius:12px;
-  padding:13px;
-}
-
-.metric span {
-  font-size:12px;
-  color:var(--muted);
-}
-
-.metric strong {
-  display:block;
-  font-size:21px;
-  margin-top:3px;
-}
+.metric { background:var(--soft); border-radius:12px; padding:13px; }
+.metric span { font-size:12px; color:var(--muted); }
+.metric strong { display:block; font-size:21px; margin-top:3px; }
 
 .analytics-tip {
   margin-top:12px;
-  color:#52617a;
-  background:#f5f7ff;
+  color:var(--tiptext);
+  background:var(--tip);
   padding:11px;
   border-radius:11px;
   font-size:12px;
 }
-
 
 .comparison-grid {
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:10px;
 }
+
 .compare-card {
-  background:#f7f9fd;
+  background:var(--soft);
   border:1px solid var(--line);
   border-radius:12px;
   padding:13px;
 }
+
 .compare-card span { display:block; color:var(--muted); font-size:12px; }
 .compare-card strong { display:block; font-size:22px; margin-top:4px; }
 .compare-card small { color:var(--muted); font-size:11px; }
-.charts-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
-}
+
+.charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 .chart-box { min-width:0; }
 .chart-box h4 { margin:0 0 8px; font-size:14px; }
 .chart-box canvas { height:230px; }
-@media(max-width:760px) {
-  .comparison-grid { grid-template-columns:1fr 1fr; }
-  .charts-grid { grid-template-columns:1fr; }
+
+/* Welcome screen */
+.welcome {
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(135deg,rgba(53,88,219,.92),rgba(139,117,237,.92));
+  backdrop-filter:blur(6px);
 }
+
+.welcome.show { display:flex; }
+
+.welcome-card {
+  width:100%;
+  max-width:400px;
+  background:var(--card);
+  color:var(--ink);
+  border-radius:22px;
+  padding:32px 28px;
+  text-align:center;
+  box-shadow:0 25px 70px rgba(0,0,0,.3);
+}
+
+.welcome-card .wave { font-size:46px; }
+.welcome-card h2 { margin:8px 0 4px; font-size:24px; }
+.welcome-card p { margin:0 0 18px; color:var(--muted); }
+.welcome-card input { width:100%; margin-bottom:12px; text-align:center; font-size:16px; padding:12px; }
+.welcome-card button { width:100%; padding:12px; font-size:15px; }
+.welcome-card .cancel { margin-top:8px; background:transparent; color:var(--muted); }
 
 footer {
   text-align:center;
@@ -383,14 +403,14 @@ footer {
 }
 
 @media(max-width:760px) {
+  .comparison-grid { grid-template-columns:1fr 1fr; }
+  .charts-grid { grid-template-columns:1fr; }
   .wrap { padding:18px 13px; }
   .layout { grid-template-columns:1fr; }
   .stats { grid-template-columns:repeat(2,1fr); }
-  header {
-    align-items:flex-start;
-    flex-direction:column;
-  }
-  .datebox { width:100%; }
+  header { align-items:flex-start; flex-direction:column; }
+  .head-right { width:100%; }
+  .datebox { flex:1; }
   .hero { padding:19px; }
   .goal-form { grid-template-columns:1fr 90px; }
   .goal-form button { grid-column:span 2; }
@@ -399,6 +419,19 @@ footer {
 </head>
 
 <body>
+
+<!-- Welcome screen -->
+<div class="welcome" id="welcome">
+  <form class="welcome-card" id="nameForm">
+    <div class="wave">👋</div>
+    <h2 id="welcomeTitle">Welcome!</h2>
+    <p id="welcomeText">What should we call you?</p>
+    <input id="nameInput" maxlength="30" placeholder="Enter your name" required autocomplete="off">
+    <button type="submit">Continue</button>
+    <button type="button" class="cancel" id="nameCancel" style="display:none">Cancel</button>
+  </form>
+</div>
+
 <main class="wrap">
 
 <header>
@@ -406,12 +439,18 @@ footer {
     <div class="logo">✓</div>
     <div>
       <h1>Daily Tracker</h1>
-      <p class="sub">
-        Plan your day. Track your progress. Reach your goals.
-      </p>
+      <p class="sub">Plan your day. Track your progress. Reach your goals.</p>
     </div>
   </div>
-  <input class="datebox" id="date" type="date">
+
+  <div class="head-right">
+    <div class="userchip" id="userChip" style="display:none">
+      <span>👤 <b id="userName"></b></span>
+      <button class="secondary" id="changeName" type="button">Change name</button>
+    </div>
+    <input class="datebox" id="date" type="date">
+    <button id="themeBtn" type="button" title="Toggle dark / light mode" aria-label="Toggle theme">🌙</button>
+  </div>
 </header>
 
 <section class="hero">
@@ -425,22 +464,10 @@ footer {
 </section>
 
 <section class="stats">
-  <div class="stat">
-    <label>Completed today</label>
-    <strong id="done">0 / 8</strong>
-  </div>
-  <div class="stat">
-    <label>Remaining</label>
-    <strong id="remaining">8</strong>
-  </div>
-  <div class="stat">
-    <label>Goals achieved</label>
-    <strong id="goalDone">0 / 0</strong>
-  </div>
-  <div class="stat">
-    <label>Current streak</label>
-    <strong id="streak">0 days</strong>
-  </div>
+  <div class="stat"><label>Completed today</label><strong id="done">0 / 8</strong></div>
+  <div class="stat"><label>Remaining</label><strong id="remaining">8</strong></div>
+  <div class="stat"><label>Goals achieved</label><strong id="goalDone">0 / 0</strong></div>
+  <div class="stat"><label>Current streak</label><strong id="streak">0 days</strong></div>
 </section>
 
 <div class="layout">
@@ -458,14 +485,11 @@ footer {
     <div class="habit-list" id="habits"></div>
 
     <form class="addrow" id="habitForm">
-      <input id="habitInput" maxlength="48"
-        placeholder="Add a daily habit..." required>
+      <input id="habitInput" maxlength="48" placeholder="Add a daily habit..." required>
       <button>Add</button>
     </form>
 
-    <div class="tip">
-      Your changes are saved automatically in this browser.
-    </div>
+    <div class="tip">Your changes are saved automatically in this browser.</div>
   </section>
 
   <section class="panel">
@@ -480,10 +504,8 @@ footer {
     <div id="goals"></div>
 
     <form class="goal-form" id="goalForm">
-      <input id="goalName" placeholder="Goal name"
-        maxlength="45" required>
-      <input id="goalTarget" type="number"
-        min="1" max="9999" placeholder="Target" required>
+      <input id="goalName" placeholder="Goal name" maxlength="45" required>
+      <input id="goalTarget" type="number" min="1" max="9999" placeholder="Target" required>
       <button>Add goal</button>
     </form>
   </section>
@@ -562,22 +584,10 @@ footer {
     </div>
 
     <div class="analytics-grid">
-      <div class="metric">
-        <span>This week's completed habits</span>
-        <strong id="weekDone">0</strong>
-      </div>
-      <div class="metric">
-        <span>Weekly average</span>
-        <strong id="weekAvg">0%</strong>
-      </div>
-      <div class="metric">
-        <span>Best day this week</span>
-        <strong id="bestDay">—</strong>
-      </div>
-      <div class="metric">
-        <span>Overall habit completion</span>
-        <strong id="overall">0%</strong>
-      </div>
+      <div class="metric"><span>This week's completed habits</span><strong id="weekDone">0</strong></div>
+      <div class="metric"><span>Weekly average</span><strong id="weekAvg">0%</strong></div>
+      <div class="metric"><span>Best day this week</span><strong id="bestDay">—</strong></div>
+      <div class="metric"><span>Overall habit completion</span><strong id="overall">0%</strong></div>
     </div>
 
     <div class="analytics-tip" id="insight">
@@ -587,13 +597,13 @@ footer {
 </div>
 
 </div>
-<footer>
-  Daily Tracker · Progress is stored on this device in this browser.
-</footer>
+<footer>Daily Tracker · Progress is stored on this device in this browser.</footer>
 </main>
 
 <script>
 const KEY="dailyTracker_v2";
+const THEME_KEY="dailyTracker_theme";
+const NAME_KEY="dailyTracker_name";
 
 const defaults=[
   "Wake up on time",
@@ -610,10 +620,71 @@ let s=JSON.parse(localStorage.getItem(KEY)||"null")||
   {habits:defaults,days:{},goals:[]};
 
 let selected=new Date().toLocaleDateString("en-CA");
+let userName=localStorage.getItem(NAME_KEY)||"";
 
 const $=id=>document.getElementById(id);
 const save=()=>localStorage.setItem(KEY,JSON.stringify(s));
 
+/* ---------- Theme ---------- */
+const theme=()=>document.documentElement.getAttribute("data-theme")||"light";
+
+function palette() {
+  const dark=theme()==="dark";
+  return {
+    grid: dark?"#2a364d":"#e7edf5",
+    axis: dark?"#93a1b8":"#8190a5",
+    text: dark?"#e6ecf7":"#17243b",
+    muted: dark?"#93a1b8":"#718096",
+    card: dark?"#182235":"#ffffff",
+    track: dark?"#2a364d":"#e7edf5",
+    prevBar: dark?"#6b7a99":"#9aa8c7",
+    blue: dark?"#5b7bff":"#4263eb",
+    green: dark?"#2ec486":"#20a36b"
+  };
+}
+
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme",t);
+  localStorage.setItem(THEME_KEY,t);
+  $("themeBtn").textContent=t==="dark"?"☀️":"🌙";
+  $("themeBtn").title=t==="dark"?"Switch to light mode":"Switch to dark mode";
+}
+
+$("themeBtn").addEventListener("click",()=>{
+  applyTheme(theme()==="dark"?"light":"dark");
+  render();
+});
+
+/* ---------- Welcome / name ---------- */
+function showWelcome(isChange) {
+  $("welcomeTitle").textContent=isChange?"Change your name":"Welcome!";
+  $("welcomeText").textContent=isChange
+    ?"Enter the name you'd like to use."
+    :"What should we call you?";
+  $("nameInput").value=isChange?userName:"";
+  $("nameCancel").style.display=isChange?"block":"none";
+  $("welcome").classList.add("show");
+  setTimeout(()=>$("nameInput").focus(),50);
+}
+
+function hideWelcome() {
+  $("welcome").classList.remove("show");
+}
+
+$("nameForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  let v=$("nameInput").value.trim();
+  if(!v) return;
+  userName=v;
+  localStorage.setItem(NAME_KEY,userName);
+  hideWelcome();
+  render();
+});
+
+$("nameCancel").addEventListener("click",hideWelcome);
+$("changeName").addEventListener("click",()=>showWelcome(true));
+
+/* ---------- Data helpers ---------- */
 function data(day) {
   return s.days[day]||(s.days[day]={});
 }
@@ -644,6 +715,12 @@ function week() {
 function render() {
   $("date").value=selected;
 
+  // User name
+  if(userName) {
+    $("userChip").style.display="flex";
+    $("userName").textContent=userName;
+  }
+
   let n=count(selected);
   let total=s.habits.length;
   let p=total?Math.round(n/total*100):0;
@@ -653,8 +730,12 @@ function render() {
   $("pct").textContent=p+"%";
   $("ring").style.setProperty("--pct",p+"%");
 
+  const who=userName?", "+userName:"";
+
   $("heroTitle").textContent=
-    p===100&&total?"Fantastic work!":"Make today count!";
+    p===100&&total
+      ?"Fantastic work"+who+"!"
+      :"Make today count"+who+"!";
 
   $("heroText").textContent=
     p===100&&total
@@ -845,6 +926,7 @@ function render() {
 
 // Line Graph
 function drawLine(days,vals) {
+  const P=palette();
   const c=$("lineChart");
   const ctx=c.getContext("2d");
 
@@ -862,14 +944,14 @@ function drawLine(days,vals) {
   [0,25,50,75,100].forEach(v=>{
     let y=T+plotH*(1-v/100);
 
-    ctx.strokeStyle="#e7edf5";
+    ctx.strokeStyle=P.grid;
     ctx.lineWidth=1;
     ctx.beginPath();
     ctx.moveTo(L,y);
     ctx.lineTo(W-R,y);
     ctx.stroke();
 
-    ctx.fillStyle="#8190a5";
+    ctx.fillStyle=P.axis;
     ctx.fillText(v+"%",L-9,y);
   });
 
@@ -881,23 +963,19 @@ function drawLine(days,vals) {
   // Filled area
   ctx.beginPath();
   ctx.moveTo(pts[0].x,T+plotH);
-
   pts.forEach(p=>ctx.lineTo(p.x,p.y));
-
   ctx.lineTo(pts[pts.length-1].x,T+plotH);
   ctx.closePath();
-
-  ctx.fillStyle="rgba(66,99,235,.10)";
+  ctx.fillStyle=theme()==="dark"?"rgba(91,123,255,.18)":"rgba(66,99,235,.10)";
   ctx.fill();
 
   // Line
   ctx.beginPath();
-
   pts.forEach((p,i)=>{
     i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);
   });
 
-  ctx.strokeStyle="#4263eb";
+  ctx.strokeStyle=P.blue;
   ctx.lineWidth=4;
   ctx.lineJoin="round";
   ctx.lineCap="round";
@@ -907,13 +985,13 @@ function drawLine(days,vals) {
   pts.forEach((p,i)=>{
     ctx.beginPath();
     ctx.arc(p.x,p.y,5,0,Math.PI*2);
-    ctx.fillStyle="#fff";
+    ctx.fillStyle=P.card;
     ctx.fill();
     ctx.lineWidth=3;
-    ctx.strokeStyle="#4263eb";
+    ctx.strokeStyle=P.blue;
     ctx.stroke();
 
-    ctx.fillStyle="#718096";
+    ctx.fillStyle=P.muted;
     ctx.textAlign="center";
     ctx.textBaseline="top";
     ctx.font="12px Arial";
@@ -923,33 +1001,35 @@ function drawLine(days,vals) {
 
 // Pie chart: completed vs remaining habits
 function drawPie(completed,remaining) {
+  const P=palette();
   const c=$("pieChart"),ctx=c.getContext("2d");
   const W=c.width,H=c.height;
   ctx.clearRect(0,0,W,H);
   const total=completed+remaining;
   const cx=W/2,cy=H/2-8,r=88;
   if(total===0) {
-    ctx.fillStyle="#718096";ctx.font="16px Arial";ctx.textAlign="center";
+    ctx.fillStyle=P.muted;ctx.font="16px Arial";ctx.textAlign="center";
     ctx.fillText("Add a habit to see the chart",cx,cy);
     return;
   }
   const values=[completed,remaining];
-  const colors=["#20a36b","#e7edf5"];
+  const colors=[P.green,P.track];
   let start=-Math.PI/2;
   values.forEach((v,i)=>{
     const angle=(v/total)*Math.PI*2;
     ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+angle);
     ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();start+=angle;
   });
-  ctx.fillStyle="#17243b";ctx.font="bold 25px Arial";ctx.textAlign="center";
+  ctx.fillStyle=P.text;ctx.font="bold 25px Arial";ctx.textAlign="center";
   ctx.textBaseline="middle";ctx.fillText(Math.round(completed/total*100)+"%",cx,cy);
   ctx.font="13px Arial";ctx.textBaseline="alphabetic";
-  ctx.fillStyle="#20a36b";ctx.fillText("Completed: "+completed,cx-82,H-22);
-  ctx.fillStyle="#718096";ctx.fillText("Remaining: "+remaining,cx+88,H-22);
+  ctx.fillStyle=P.green;ctx.fillText("Completed: "+completed,cx-82,H-22);
+  ctx.fillStyle=P.muted;ctx.fillText("Remaining: "+remaining,cx+88,H-22);
 }
 
 // Bar chart: completion rate for selected and previous day
 function drawBars(current,previous,currentLabel,previousLabel) {
+  const P=palette();
   const c=$("barChart"),ctx=c.getContext("2d");
   const W=c.width,H=c.height,L=48,R=20,T=22,B=48;
   const plotH=H-T-B,base=H-B;
@@ -957,19 +1037,19 @@ function drawBars(current,previous,currentLabel,previousLabel) {
   ctx.font="12px Arial";ctx.textAlign="right";ctx.textBaseline="middle";
   [0,25,50,75,100].forEach(v=>{
     const y=base-plotH*v/100;
-    ctx.strokeStyle="#e7edf5";ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
-    ctx.fillStyle="#8190a5";ctx.fillText(v+"%",L-8,y);
+    ctx.strokeStyle=P.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(W-R,y);ctx.stroke();
+    ctx.fillStyle=P.axis;ctx.fillText(v+"%",L-8,y);
   });
   const vals=[previous,current],labels=[previousLabel,currentLabel];
-  const colors=["#9aa8c7","#4263eb"];
+  const colors=[P.prevBar,P.blue];
   const centers=[W*.36,W*.70],barW=76;
   vals.forEach((v,i)=>{
     const h=plotH*v/100,x=centers[i]-barW/2,y=base-h;
     ctx.fillStyle=colors[i];
     ctx.beginPath();ctx.roundRect(x,y,barW,h,7);ctx.fill();
-    ctx.fillStyle="#17243b";ctx.textAlign="center";ctx.font="bold 14px Arial";
+    ctx.fillStyle=P.text;ctx.textAlign="center";ctx.font="bold 14px Arial";
     ctx.fillText(v+"%",centers[i],Math.max(T+12,y-10));
-    ctx.fillStyle="#718096";ctx.font="13px Arial";
+    ctx.fillStyle=P.muted;ctx.font="13px Arial";
     ctx.fillText(labels[i],centers[i],H-18);
   });
 }
@@ -1004,11 +1084,7 @@ $("goalForm").addEventListener("submit",e=>{
   let target=Number($("goalTarget").value);
 
   if(name&&target>0) {
-    s.goals.push({
-      name,
-      target,
-      current:0
-    });
+    s.goals.push({name,target,current:0});
 
     $("goalName").value="";
     $("goalTarget").value="";
@@ -1027,6 +1103,9 @@ $("reset").addEventListener("click",()=>{
   }
 });
 
+// Init
+applyTheme(theme());
+if(!userName) showWelcome(false);
 render();
 </script>
 </body>
